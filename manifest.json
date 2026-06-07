@@ -1,0 +1,21 @@
+{
+  "Version": "0.1.0",
+  "Title": "Job Signal Receiver",
+  "Description": "Extends the Operator Signal Receiver with job shape outputs.",
+  "Author": "smuro",
+  "SavedModVersionCompabilityRangeWithSelf": "<1.0.0",
+  "GameVersionSupportRange": "*",
+  "AffectsSaveGames": true,
+  "DisablesAchievements": false,
+  "Conflicts": [],
+  "Assemblies": [
+    "JobSignalReceiver.dll"
+  ],
+  "Dependencies": [
+    {
+      "ModId": "steam:3542611357",
+      "ModTitle": "Shapez Shifter",
+      "Version": "1.0.*"
+    }
+  ]
+}

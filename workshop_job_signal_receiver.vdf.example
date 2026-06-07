@@ -1,0 +1,11 @@
+"workshopitem"
+{
+	"appid"		"2162800"
+	"publishedfileid"		"3740108603"
+	"contentfolder"		"C:/Path/To/JobSignalReceiver/bin/mods/JobSignalReceiver"
+	"previewfile"		"C:/Path/To/JobSignalReceiver/images/thumbs.png"
+	"visibility"		"2"
+	"title"		"Job Signal Receiver"
+	"description"		"Extends the Operator Signal Receiver with job shape outputs."
+	"changenote"		"Initial release"
+}

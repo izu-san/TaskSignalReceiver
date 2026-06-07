@@ -1,0 +1,89 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <Nullable>disable</Nullable>
+    <LangVersion>9</LangVersion>
+    <ShapezManagedPath Condition="'$(ShapezManagedPath)' == ''">$(SPZ2_PATH)</ShapezManagedPath>
+    <ShapezShifterPath Condition="'$(ShapezShifterPath)' == ''">$(SPZ2_SHIFTER_PATH)</ShapezShifterPath>
+    <OutputRoot Condition="'$(OutputRoot)' == ''">$(SPZ2_PERSISTENT)</OutputRoot>
+    <OutputRoot Condition="'$(OutputRoot)' == ''">$(MSBuildProjectDirectory)\bin</OutputRoot>
+    <OutputPath>$(OutputRoot)\mods\JobSignalReceiver</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="MonoMod.RuntimeDetour">
+      <HintPath>$(ShapezShifterPath)\MonoMod.RuntimeDetour\MonoMod.RuntimeDetour.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SPZGameAssembly">
+      <HintPath>$(ShapezManagedPath)\SPZGameAssembly.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Game.Content">
+      <HintPath>$(ShapezManagedPath)\Game.Content.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Game.Content.Features">
+      <HintPath>$(ShapezManagedPath)\Game.Content.Features.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Game.Core">
+      <HintPath>$(ShapezManagedPath)\Game.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Game.Core.Map.Model">
+      <HintPath>$(ShapezManagedPath)\Game.Core.Map.Model.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Game.Core.Map.Simulation">
+      <HintPath>$(ShapezManagedPath)\Game.Core.Map.Simulation.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Game.Core.Modding">
+      <HintPath>$(ShapezManagedPath)\Game.Core.Modding.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Game.Core.Simulation">
+      <HintPath>$(ShapezManagedPath)\Game.Core.Simulation.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Game.Orchestration">
+      <HintPath>$(ShapezManagedPath)\Game.Orchestration.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Core">
+      <HintPath>$(ShapezManagedPath)\Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Core.Localization">
+      <HintPath>$(ShapezManagedPath)\Core.Localization.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ShapezManagedPath)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(ShapezManagedPath)\UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>$(ShapezManagedPath)\UnityEngine.TextRenderingModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.TextMeshPro">
+      <HintPath>$(ShapezManagedPath)\Unity.TextMeshPro.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="manifest.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="translations.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>

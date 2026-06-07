@@ -1,0 +1,29 @@
+# Manual Test Checklist
+
+- Start the game without the mod and verify an existing save opens normally. OK
+- Start the game with the mod and verify it appears in the mod list without errors. OK
+- Create a new save with the mod enabled.
+- Open an existing save with the mod enabled. OK
+- Place an Operator Signal Receiver. OK
+- Verify existing random operator shape entries appear in the receiver dropdown. OK
+- Verify only currently available unfinished jobs appear in the receiver dropdown. OK
+- Verify completed jobs do not appear. OK
+- Verify locked or unmet-condition jobs do not appear. OK
+- Complete a job and verify it disappears from the dropdown. OK
+- Verify a receiver selected on a disappeared job does not crash and falls back to another valid option. OK
+- Select a job and verify the output signal is the currently required shape. OK
+- Progress a job and verify the output signal updates to the next required shape. OK
+- Verify no job entries appear when all jobs are complete.
+- Verify the game does not crash when jobs cannot be loaded or do not exist.
+- Verify Japanese displays task numbers correctly, such as `タスク #1`. OK
+- Verify English displays job numbers correctly, such as `Job #1`.
+- Verify the Japanese receiver description mentions job shape signals. OK
+- Verify the English receiver description mentions job shape signals.
+- Verify fallback behavior in other languages.
+- Save and reload, then verify the selected job receiver setting is preserved. OK
+- Open a modded save without the mod and verify the save remains loadable.
+- Verify removing the mod does not make the receiver crash or block loading.
+- Verify achievements are not disabled in the in-game display. OK
+- Start with representative other mods enabled and verify no startup errors. OK
+- Place many receivers and verify there is no obvious FPS drop or log spam.
+- Check `Player.log` for mod load errors, hook errors, and translation parse errors.

@@ -1,0 +1,11 @@
+bin/
+obj/
+
+*.user
+*.suo
+*.tmp
+
+workshop_*.vdf
+!workshop_*.vdf.example
+
+*.log

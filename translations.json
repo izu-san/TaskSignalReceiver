@@ -1,0 +1,12 @@
+{
+  "en-US": {
+    "job-signal-receiver.job.template": "Job #<index/>",
+    "job-signal-receiver.auto-complete-toggle": "Auto complete",
+    "building-variant.WireGlobalTransmitterReceiverVariant.description": "<gl>Receives</gl> operator signals and current job shape signals."
+  },
+  "ja-JP": {
+    "job-signal-receiver.job.template": "タスク #<index/>",
+    "job-signal-receiver.auto-complete-toggle": "自動完了",
+    "building-variant.WireGlobalTransmitterReceiverVariant.description": "オペレーター信号と現在実施できるタスクの図形信号を<gl>受信</gl>します。"
+  }
+}
