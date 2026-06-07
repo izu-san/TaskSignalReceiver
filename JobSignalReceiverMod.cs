@@ -23,22 +23,44 @@ public sealed partial class JobSignalReceiverMod : IMod
     public JobSignalReceiverMod()
     {
         UpdateHook = new Hook(
-            typeof(GlobalSignalReceiverSimulation).GetMethod(nameof(GlobalSignalReceiverSimulation.Update)),
-            typeof(JobSignalReceiverMod).GetMethod(nameof(UpdatePatch), BindingFlags.Static | BindingFlags.NonPublic));
+            ReflectionAccessorUtils.RequireMethod(
+                typeof(GlobalSignalReceiverSimulation),
+                nameof(GlobalSignalReceiverSimulation.Update),
+                BindingFlags.Instance | BindingFlags.Public),
+            ReflectionAccessorUtils.RequireMethod(
+                typeof(JobSignalReceiverMod),
+                nameof(UpdatePatch),
+                BindingFlags.Static | BindingFlags.NonPublic));
 
         ModulesHook = new Hook(
-            typeof(GlobalSignalReceiverBuildingModuleDataProvider).GetMethod(
+            ReflectionAccessorUtils.RequireMethod(
+                typeof(GlobalSignalReceiverBuildingModuleDataProvider),
                 "GetSimulationModules",
                 BindingFlags.Instance | BindingFlags.NonPublic),
-            typeof(JobSignalReceiverMod).GetMethod(nameof(GetSimulationModulesPatch), BindingFlags.Static | BindingFlags.NonPublic));
+            ReflectionAccessorUtils.RequireMethod(
+                typeof(JobSignalReceiverMod),
+                nameof(GetSimulationModulesPatch),
+                BindingFlags.Static | BindingFlags.NonPublic));
 
         DropdownInitHook = new Hook(
-            typeof(HUDSidePanelModuleDropdownSelector).GetMethod(nameof(HUDSidePanelModuleDropdownSelector.InitFromData)),
-            typeof(JobSignalReceiverMod).GetMethod(nameof(InitDropdownSelectorPatch), BindingFlags.Static | BindingFlags.NonPublic));
+            ReflectionAccessorUtils.RequireMethod(
+                typeof(HUDSidePanelModuleDropdownSelector),
+                nameof(HUDSidePanelModuleDropdownSelector.InitFromData),
+                BindingFlags.Instance | BindingFlags.Public),
+            ReflectionAccessorUtils.RequireMethod(
+                typeof(JobSignalReceiverMod),
+                nameof(InitDropdownSelectorPatch),
+                BindingFlags.Static | BindingFlags.NonPublic));
 
         SessionTickHook = new Hook(
-            typeof(GameSessionOrchestrator).GetMethod(nameof(GameSessionOrchestrator.Tick)),
-            typeof(JobSignalReceiverMod).GetMethod(nameof(TickPatch), BindingFlags.Static | BindingFlags.NonPublic));
+            ReflectionAccessorUtils.RequireMethod(
+                typeof(GameSessionOrchestrator),
+                nameof(GameSessionOrchestrator.Tick),
+                BindingFlags.Instance | BindingFlags.Public),
+            ReflectionAccessorUtils.RequireMethod(
+                typeof(JobSignalReceiverMod),
+                nameof(TickPatch),
+                BindingFlags.Static | BindingFlags.NonPublic));
     }
 
     public void Dispose()
@@ -95,18 +117,62 @@ public sealed partial class JobSignalReceiverMod : IMod
         ILocalizedSimulation localizedSimulation,
         GlobalSignalReceiverSimulation actualSimulation)
     {
-        yield return new HUDSidePanelModuleWireInfo.Data("Output", actualSimulation.OutputConductor);
+        bool replacedDropdown = false;
+        foreach (IHUDSidePanelModuleData module in orig(self, building, localizedSimulation, actualSimulation))
+        {
+            if (module is HUDSidePanelModuleDropdownSelector.Data)
+            {
+                AutoCompleteDropdownData data = CreateDropdownData(building);
+                if (data != null)
+                {
+                    yield return data;
+                }
 
+                replacedDropdown = true;
+                continue;
+            }
+
+            yield return module;
+        }
+
+        if (!replacedDropdown)
+        {
+            AutoCompleteDropdownData data = CreateDropdownData(building);
+            if (data != null)
+            {
+                yield return data;
+            }
+        }
+    }
+
+    private static AutoCompleteDropdownData CreateDropdownData(BuildingModel building)
+    {
         List<SignalOption> options = BuildSignalOptions();
+        if (options.Count == 0)
+        {
+            return null;
+        }
+
         GlobalSignalReceiverConfiguration config = (GlobalSignalReceiverConfiguration)building.Configuration;
         int selectedIndex = EnsureSelectedOption(options, config);
 
-        yield return new AutoCompleteDropdownData(
+        AutoCompleteDropdownData data = null;
+        data = new AutoCompleteDropdownData(
             options.Select(option => option.Text),
             selectedIndex,
-            valueIndex => SelectOption(options, config, valueIndex),
+            valueIndex =>
+            {
+                SelectOption(options, config, valueIndex);
+                data?.NotifyStateChanged();
+            },
+            () => JobSignalChannels.IsJobChannel(config.ChannelId),
             () => JobSignalChannels.IsAutoComplete(config.ChannelId),
-            value => SetAutoComplete(config, value));
+            value =>
+            {
+                SetAutoComplete(config, value);
+                data?.NotifyStateChanged();
+            });
+        return data;
     }
 
     private static int EnsureSelectedOption(List<SignalOption> options, GlobalSignalReceiverConfiguration config)
@@ -122,11 +188,6 @@ public sealed partial class JobSignalReceiverMod : IMod
         selectedIndex = wasJobChannel
             ? options.FindIndex(option => JobSignalChannels.IsJobChannel(option.ChannelId))
             : 0;
-
-        if (options.Count == 0)
-        {
-            return selectedIndex;
-        }
 
         if (selectedIndex < 0)
         {

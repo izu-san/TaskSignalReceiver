@@ -19,6 +19,10 @@ Job Signal Receiver is a shapez 2 mod that extends the Operator Signal Receiver 
 
 The project references game DLLs from the shapez 2 managed folder and `MonoMod.RuntimeDetour.dll` from Shapez Shifter.
 
+## Compatibility
+
+This mod hooks shapez 2 internals and reads a small number of private fields. If a game update changes those internals, the mod may need an update before it can load cleanly again.
+
 ## Build
 
 Set the required paths once:

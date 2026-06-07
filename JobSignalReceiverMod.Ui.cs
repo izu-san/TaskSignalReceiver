@@ -9,20 +9,41 @@ using UnityEngine.UI;
 
 public sealed partial class JobSignalReceiverMod
 {
+    private const string AutoCompleteToggleRowName = "JobSignalReceiverAutoCompleteToggle";
+    private const string AutoCompleteToggleName = "AutoCompleteToggle";
+    private static HUDToggleControl CachedToggleTemplate;
+
     private static void AddAutoCompleteToggle(HUDSidePanelModuleDropdownSelector dropdown, AutoCompleteDropdownData data)
     {
-        HUDToggleControl template = FindToggleTemplate();
-        if (template == null)
+        AutoCompleteToggleExtension extension = dropdown.GetComponent<AutoCompleteToggleExtension>();
+        if (extension == null || !extension.IsValid)
         {
-            return;
+            HUDToggleControl template = FindToggleTemplate();
+            if (template == null)
+            {
+                return;
+            }
+
+            if (extension == null)
+            {
+                ExtendDropdownModuleForToggle(dropdown);
+                MoveDropdownControl(dropdown, 36f);
+                extension = dropdown.gameObject.AddComponent<AutoCompleteToggleExtension>();
+            }
+
+            CreateAutoCompleteToggle(dropdown, template, extension);
         }
 
-        ExtendDropdownModuleForToggle(dropdown);
-        MoveDropdownControl(dropdown, 36f);
+        extension.Bind(data);
+    }
 
-        GameObject toggleRow = new GameObject("JobSignalReceiverAutoCompleteToggleRow", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+    private static void CreateAutoCompleteToggle(
+        HUDSidePanelModuleDropdownSelector dropdown,
+        HUDToggleControl template,
+        AutoCompleteToggleExtension extension)
+    {
+        GameObject toggleRow = new GameObject(AutoCompleteToggleRowName, typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
         toggleRow.transform.SetParent(dropdown.transform, false);
-        toggleRow.name = "JobSignalReceiverAutoCompleteToggle";
         toggleRow.SetActive(true);
 
         RectTransform rowTransform = (RectTransform)toggleRow.transform;
@@ -55,25 +76,20 @@ public sealed partial class JobSignalReceiverMod
             return;
         }
 
-        toggle.gameObject.name = "AutoCompleteToggle";
+        toggle.gameObject.name = AutoCompleteToggleName;
         LayoutElement toggleLayout = toggle.gameObject.AddComponent<LayoutElement>();
         toggleLayout.minWidth = 74f;
         toggleLayout.preferredWidth = 74f;
         toggleLayout.minHeight = 32f;
         toggleLayout.preferredHeight = 32f;
-        toggle.SetValueInstantSilent(data.GetAutoComplete());
 
         Button button = toggle.GetComponentInChildren<Button>(true);
         if (button != null)
         {
             button.onClick.RemoveAllListeners();
-            button.onClick.AddListener(new UnityAction(() =>
-            {
-                bool nextValue = !toggle.Value;
-                toggle.SetValueInstantSilent(nextValue);
-                data.SetAutoComplete(nextValue);
-            }));
         }
+
+        extension.Init(toggle, button);
     }
 
     private static void ExtendDropdownModuleForToggle(HUDSidePanelModuleDropdownSelector dropdown)
@@ -107,8 +123,22 @@ public sealed partial class JobSignalReceiverMod
 
     private static HUDToggleControl FindToggleTemplate()
     {
+        if (CachedToggleTemplate != null && CachedToggleTemplate.gameObject != null)
+        {
+            return CachedToggleTemplate;
+        }
+
         HUDToggleControl[] toggles = Resources.FindObjectsOfTypeAll<HUDToggleControl>();
-        return toggles.FirstOrDefault(toggle => toggle != null && toggle.gameObject != null);
+        CachedToggleTemplate = toggles.FirstOrDefault(IsToggleTemplate);
+        return CachedToggleTemplate;
+    }
+
+    private static bool IsToggleTemplate(HUDToggleControl toggle)
+    {
+        return toggle != null
+            && toggle.gameObject != null
+            && toggle.gameObject.name != AutoCompleteToggleName
+            && toggle.GetComponentInParent<AutoCompleteToggleExtension>() == null;
     }
 
     private static ILocalizationResolver FindLocalizationResolver(HUDSidePanelModuleDropdownSelector dropdown)
@@ -249,6 +279,88 @@ public sealed partial class JobSignalReceiverMod
             }
 
             Text.text = BuildLocalizedText(TranslationId, Resolver, Fallback);
+        }
+    }
+
+    private sealed class AutoCompleteToggleExtension : MonoBehaviour
+    {
+        private HUDToggleControl Toggle;
+        private Button Button;
+        private AutoCompleteDropdownData Data;
+
+        public bool IsValid => Toggle != null;
+
+        public void Init(HUDToggleControl toggle, Button button)
+        {
+            if (Button != null)
+            {
+                Button.onClick.RemoveListener(OnClicked);
+            }
+
+            Toggle = toggle;
+            Button = button;
+            if (Button != null)
+            {
+                Button.onClick.AddListener(new UnityAction(OnClicked));
+            }
+        }
+
+        public void Bind(AutoCompleteDropdownData data)
+        {
+            if (Data != null)
+            {
+                Data.StateChanged -= UpdateView;
+            }
+
+            Data = data;
+            if (Data != null)
+            {
+                Data.StateChanged += UpdateView;
+            }
+
+            UpdateView();
+        }
+
+        private void OnDestroy()
+        {
+            if (Data != null)
+            {
+                Data.StateChanged -= UpdateView;
+            }
+
+            if (Button != null)
+            {
+                Button.onClick.RemoveListener(OnClicked);
+            }
+        }
+
+        private void OnClicked()
+        {
+            if (Toggle == null || Data == null)
+            {
+                return;
+            }
+
+            if (!Data.CanAutoComplete())
+            {
+                Toggle.SetValueInstantSilent(false);
+                return;
+            }
+
+            Data.SetAutoComplete(!Data.GetAutoComplete());
+            UpdateView();
+        }
+
+        private void UpdateView()
+        {
+            if (Toggle == null)
+            {
+                return;
+            }
+
+            bool canAutoComplete = Data != null && Data.CanAutoComplete();
+            Toggle.Interactable = canAutoComplete;
+            Toggle.SetValueInstantSilent(canAutoComplete && Data.GetAutoComplete());
         }
     }
 }

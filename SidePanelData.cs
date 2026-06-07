@@ -17,6 +17,9 @@ internal readonly struct SignalOption
 
 internal sealed class AutoCompleteDropdownData : HUDSidePanelModuleDropdownSelector.Data
 {
+    public event Action StateChanged;
+
+    public readonly Func<bool> CanAutoComplete;
     public readonly Func<bool> GetAutoComplete;
     public readonly Action<bool> SetAutoComplete;
 
@@ -24,11 +27,18 @@ internal sealed class AutoCompleteDropdownData : HUDSidePanelModuleDropdownSelec
         IEnumerable<IText> values,
         int currentValueIndex,
         Action<int> onValueChange,
+        Func<bool> canAutoComplete,
         Func<bool> getAutoComplete,
         Action<bool> setAutoComplete)
         : base(values, currentValueIndex, onValueChange)
     {
+        CanAutoComplete = canAutoComplete;
         GetAutoComplete = getAutoComplete;
         SetAutoComplete = setAutoComplete;
+    }
+
+    public void NotifyStateChanged()
+    {
+        StateChanged?.Invoke();
     }
 }
